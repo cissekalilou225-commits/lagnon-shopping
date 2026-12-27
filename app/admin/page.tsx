@@ -18,14 +18,16 @@ export default function AdminPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminChecking, setAdminChecking] = useState(true);
   const [adminEmails, setAdminEmails] = useState<string[]>([]);
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [adminMessage, setAdminMessage] = useState("");
 
   async function loadAdminAccess() {
     const { data: allowed, error: allowedError } = await supabase.rpc("is_lagnon_admin");
-    if (allowedError || !allowed) { setIsAdmin(false); setProducts([]); setMessage("Ce compte n’est pas autorisé à accéder à l’administration."); return; }
+    if (allowedError || !allowed) { setIsAdmin(false); setProducts([]); setMessage("Ce compte n’est pas autorisé à accéder à l’administration."); setAdminChecking(false); return; }
     setIsAdmin(true);
+    setAdminChecking(false);
     const { data, error } = await supabase.rpc("list_lagnon_admins");
     if (error) setAdminMessage("Chargement des administrateurs impossible : " + error.message);
     else setAdminEmails((data ?? []).map((row: { email: string }) => row.email));
@@ -41,7 +43,7 @@ export default function AdminPage() {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setChecking(false); if (data.session) { loadAdminAccess(); loadProducts(); } });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
-      if (next) { loadAdminAccess(); loadProducts(); } else { setProducts([]); setIsAdmin(false); setAdminEmails([]); }
+      if (next) { setAdminChecking(true); loadAdminAccess(); loadProducts(); } else { setProducts([]); setIsAdmin(false); setAdminEmails([]); setAdminChecking(false); }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
