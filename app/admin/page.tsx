@@ -116,7 +116,7 @@ export default function AdminPage() {
       <div className="px-5 py-10">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/30 pb-6">
-          <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
+          <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/tableau-de-bord" className="text-[#D4AF37] underline">Tableau de bord</a><a href="/admin/stock" className="text-[#D4AF37] underline">Gestion du stock</a><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
           <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
         </div>
         <form onSubmit={saveProduct} className="mt-8 grid gap-4 border border-[#D4AF37]/30 bg-black p-6 md:grid-cols-2">
