@@ -139,3 +139,11 @@ for all
 to authenticated
 using (public.is_lagnon_admin())
 with check (public.is_lagnon_admin());
+
+
+-- Protection renforcée : les administrateurs du site ne peuvent ni
+-- consulter la liste des autres administrateurs, ni en ajouter/retirer.
+drop policy if exists "Admins can read admin list" on public.admin_users;
+revoke all on table public.admin_users from anon, authenticated;
+revoke all on function public.add_lagnon_admin(text) from anon, authenticated;
+revoke all on function public.remove_lagnon_admin(text) from anon, authenticated;
