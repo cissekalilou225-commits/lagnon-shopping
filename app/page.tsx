@@ -8,13 +8,13 @@ const categories = [
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image: "https://images.unsplash.com/photo-1579556397147-48e5ffa85b84?auto=format&fit=crop&w=1200&q=85",
+    image: "https://www.dunhill.com/on/demandware.static/-/Library-Sites-Dunhill-WW/default/dwda4490e9/documents/October%20Assets/Navigation/Dunhill_110625_SHOT12_0266%20%281%29%20%281%29%202.jpg",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image: "https://images.unsplash.com/photo-1576252951301-3b7b1e4278d0?auto=format&fit=crop&w=1200&q=85",
+    image: "https://cdn.shopify.com/s/files/1/0532/3705/5655/files/1_1c93db03-fb2c-47c7-b632-8225642d1c13.png?v=1743929056",
     href: "/sacs-enfant",
   },
 ];
