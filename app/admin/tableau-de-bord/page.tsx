@@ -5,7 +5,8 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 
-type Order = { id:string; order_number:string; customer_name:string; total:number; status:string; created_at:string };
+type OrderItem = { quantity:number; unit_price:number; purchase_price:number | null };
+type Order = { id:string; order_number:string; customer_name:string; total:number; status:string; created_at:string; order_items:OrderItem[] };
 type Product = { id:string; nom:string; stock:number; actif:boolean };
 const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(n)+" FCFA";
 
@@ -24,7 +25,7 @@ export default function AdminDashboardPage(){
     if(!admin){setAllowed(false);setLoading(false);return;}
     setAllowed(true);
     const [o,p]=await Promise.all([
-      supabase.from("orders").select("id,order_number,customer_name,total,status,created_at").order("created_at",{ascending:false}),
+      supabase.from("orders").select("id,order_number,customer_name,total,status,created_at,order_items(quantity,unit_price,purchase_price)").order("created_at",{ascending:false}),
       supabase.from("produits").select("id,nom,stock,actif")
     ]);
     if(o.error)setMessage("Commandes : "+o.error.message);
@@ -51,6 +52,20 @@ export default function AdminDashboardPage(){
     ["Cette semaine",money(revenueSince(weekStart))],
     ["Ce mois-ci",money(revenueSince(monthStart))]
   ];
+  const profitFor=(start?:Date)=>orders
+    .filter(o=>o.status!=="cancelled"&&(!start||new Date(o.created_at)>=start))
+    .reduce((sum,o)=>sum+(o.order_items??[]).reduce((itemSum,item)=>{
+      if(item.purchase_price===null||item.purchase_price===undefined)return itemSum;
+      return itemSum+(Number(item.unit_price)-Number(item.purchase_price))*Number(item.quantity);
+    },0),0);
+  const knownCostItems=orders.filter(o=>o.status!=="cancelled").flatMap(o=>o.order_items??[]).filter(item=>item.purchase_price!==null&&item.purchase_price!==undefined).length;
+  const totalItems=orders.filter(o=>o.status!=="cancelled").flatMap(o=>o.order_items??[]).length;
+  const periodProfits=[
+    ["Aujourd’hui",money(profitFor(todayStart))],
+    ["Cette semaine",money(profitFor(weekStart))],
+    ["Ce mois-ci",money(profitFor(monthStart))],
+    ["Total",money(profitFor())]
+  ];
   const cards=[["Chiffre d’affaires",money(revenue)],["Commandes",String(orders.length)],["À traiter",String(pending)],["Produits en stock faible",String(low.length)]];
   return <main className="min-h-screen bg-[#090909] text-white"><SiteHeader/><div className="mx-auto max-w-6xl px-5 py-10">
     <Link href="/admin" className="text-xs tracking-widest text-[#D4AF37]">← ESPACE ADMIN</Link>
@@ -60,6 +75,12 @@ export default function AdminDashboardPage(){
     <section className="mt-8">
       <h2 className="mb-4 font-serif text-xl">Détail du chiffre d’affaires</h2>
       <div className="grid gap-4 sm:grid-cols-3">{periodRevenue.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+    </section>
+    <section className="mt-8">
+      <h2 className="mb-2 font-serif text-xl">Bénéfices bruts estimés</h2>
+      <p className="mb-4 text-xs text-gray-500">Calculés sur les commandes non annulées, à partir des prix d’achat enregistrés.</p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{periodProfits.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+      {totalItems>knownCostItems&&<p className="mt-3 text-xs text-amber-300">{totalItems-knownCostItems} ligne(s) de commande ancienne(s) sans prix d’achat enregistré ne sont pas incluses dans le calcul.</p>}
     </section>
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
       <section className="border border-white/10 bg-black p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">Commandes récentes</h2><Link href="/admin/commandes" className="text-xs text-[#D4AF37] underline">Voir tout</Link></div>
