@@ -167,6 +167,19 @@ export default function ProductCatalog({
                   ? `Plus que ${product.stock} en stock`
                   : "Disponible en stock"}
               </p>
+
+              <a
+                href={`https://wa.me/22579803489?text=${encodeURIComponent(
+                  `Bonjour Lagnon Shopping, je souhaite commander : ${product.nom} au prix de ${money(product.prix)}.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Commander ${product.nom} sur WhatsApp`}
+                className="mt-6 flex w-full items-center justify-center gap-3 bg-[#D4AF37] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79]"
+              >
+                <span>COMMANDER CE MODÈLE</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </article>
         );
