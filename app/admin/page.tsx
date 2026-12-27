@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import SiteHeader from "@/components/SiteHeader";
 
 type Product = { id: string; nom: string; description: string | null; prix: number; ancien_prix: number | null; categorie: string; image_url: string | null; stock: number; actif: boolean };
 const emptyForm = { nom: "", description: "", prix: "", ancien_prix: "", categorie: "Femme", stock: "1", actif: true };
@@ -129,7 +130,7 @@ export default function AdminPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#090909] px-5 py-10 text-white">
+    <main className="min-h-screen bg-[#090909] text-white">\n      <SiteHeader />\n      <div className="px-5 py-10">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/30 pb-6">
           <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
