@@ -107,20 +107,6 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     customerPhone.trim().length >= 6 &&
     customerAddress.trim().length > 3;
 
-  const message = [
-    "Bonjour Lagnon Shopping, je souhaite commander :",
-    ...items.map((item) => `- ${item.nom} x${item.quantity} : ${money(item.prix * item.quantity)}`),
-    `Total : ${money(total)}`,
-    "",
-    "MES COORDONNÉES",
-    `Nom : ${customerName.trim()}`,
-    `Téléphone : ${customerPhone.trim()}`,
-    `Adresse de livraison : ${customerAddress.trim()}`,
-    "",
-    "Merci de me confirmer la disponibilité et les frais de livraison.",
-  ].join("\n");
-
-
 
   async function submitOrder() {
     if (!customerDetailsComplete || items.length === 0 || checkoutLoading) return;
