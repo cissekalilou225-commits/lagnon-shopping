@@ -111,9 +111,29 @@ revoke all on function public.remove_lagnon_admin(text) from public;
 grant execute on function public.add_lagnon_admin(text) to authenticated;
 grant execute on function public.remove_lagnon_admin(text) to authenticated;
 
--- Autorise les administrateurs à gérer les produits.
-drop policy if exists "Lagnon admins manage products" on public.produits;
-create policy "Lagnon admins manage products"
+-- Remplace les anciennes politiques de produits afin qu'une ancienne
+-- règle permissive ne donne pas encore des droits d'écriture aux visiteurs.
+do $
+declare
+  policy_row record;
+begin
+  for policy_row in
+    select policyname
+    from pg_policies
+    where schemaname = 'public' and tablename = 'produits'
+  loop
+    execute format('drop policy %I on public.produits', policy_row.policyname);
+  end loop;
+end;
+$;
+
+create policy "Public can read active products"
+on public.produits
+for select
+to anon, authenticated
+using (actif = true);
+
+create policy "Lagnon admins manage all products"
 on public.produits
 for all
 to authenticated
