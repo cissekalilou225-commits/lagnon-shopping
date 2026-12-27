@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {children}
         <a
-          href="https://wa.me/2250798803489?text=Bonjour%20Lagnon%20Shopping%2C%20je%20souhaite%20passer%20une%20commande."
+          href="https://wa.me/22579803489?text=Bonjour%20Lagnon%20Shopping%2C%20je%20souhaite%20passer%20une%20commande."
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Contacter Lagnon Shopping sur WhatsApp pour commander"
