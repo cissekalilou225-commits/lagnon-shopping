@@ -52,7 +52,7 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center opacity-55"
           style={{
             backgroundImage:
-              "url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2000&q=90')",
+              "url('https://images.unsplash.com/photo-1771072428050-1492abb58f4a?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000')",
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/20" />
