@@ -113,7 +113,7 @@ grant execute on function public.remove_lagnon_admin(text) to authenticated;
 
 -- Remplace les anciennes politiques de produits afin qu'une ancienne
 -- règle permissive ne donne pas encore des droits d'écriture aux visiteurs.
-do $
+do $$
 declare
   policy_row record;
 begin
@@ -125,7 +125,7 @@ begin
     execute format('drop policy %I on public.produits', policy_row.policyname);
   end loop;
 end;
-$;
+$$;
 
 create policy "Public can read active products"
 on public.produits
