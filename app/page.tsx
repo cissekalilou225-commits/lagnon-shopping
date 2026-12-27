@@ -2,7 +2,7 @@ const categories = [
   {
     name: "SACS FEMME",
     description: "Élégance et raffinement",
-    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-femme",
   },
   {
