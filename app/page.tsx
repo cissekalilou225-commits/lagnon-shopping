@@ -8,13 +8,13 @@ const categories = [
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image: "https://www.dunhill.com/on/demandware.static/-/Library-Sites-Dunhill-WW/default/dwda4490e9/documents/October%20Assets/Navigation/Dunhill_110625_SHOT12_0266%20%281%29%20%281%29%202.jpg",
+    image: "https://wornandwound.com/library/uploads/2023/11/Fossil_Lennox.jpg",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image: "https://cdn.shopify.com/s/files/1/0532/3705/5655/files/1_1c93db03-fb2c-47c7-b632-8225642d1c13.png?v=1743929056",
+    image: "https://media.brunellocucinelli.com/image/upload/f_auto%2Cq_auto/t_bc_sfcc_v_image/v1705567069/prod/seecommerce/original/241BL960B022-C706-F.jpeg",
     href: "/sacs-enfant",
   },
 ];
