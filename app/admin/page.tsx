@@ -5,8 +5,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/SiteHeader";
 
-type Product = { id: string; nom: string; description: string | null; prix: number; ancien_prix: number | null; categorie: string; image_url: string | null; stock: number; actif: boolean };
-const emptyForm = { nom: "", description: "", prix: "", ancien_prix: "", categorie: "Femme", stock: "1", actif: true };
+type Product = { id: string; nom: string; description: string | null; prix: number; ancien_prix: number | null; prix_achat: number; categorie: string; image_url: string | null; stock: number; actif: boolean };
+const emptyForm = { nom: "", description: "", prix: "", ancien_prix: "", prix_achat: "", categorie: "Femme", stock: "1", actif: true };
 
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
@@ -64,7 +64,7 @@ export default function AdminPage() {
 
   function edit(product: Product) {
     setEditingId(product.id);
-    setForm({ nom: product.nom, description: product.description ?? "", prix: String(product.prix), ancien_prix: product.ancien_prix ? String(product.ancien_prix) : "", categorie: product.categorie, stock: String(product.stock), actif: product.actif });
+    setForm({ nom: product.nom, description: product.description ?? "", prix: String(product.prix), ancien_prix: product.ancien_prix ? String(product.ancien_prix) : "", prix_achat: String(product.prix_achat ?? 0), categorie: product.categorie, stock: String(product.stock), actif: product.actif });
     setPhoto(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -84,8 +84,8 @@ export default function AdminPage() {
         const { data } = supabase.storage.from("produits").getPublicUrl(path);
         image_url = data.publicUrl;
       }
-      const payload = { nom: form.nom.trim(), description: form.description.trim() || null, prix: Number(form.prix), ancien_prix: form.ancien_prix ? Number(form.ancien_prix) : null, categorie: form.categorie, stock: Number(form.stock), actif: form.actif, image_url };
-      if (!payload.nom || !Number.isFinite(payload.prix) || payload.prix <= 0 || !Number.isInteger(payload.stock) || payload.stock < 0) throw new Error("Vérifie le nom, le prix et le stock.");
+      const payload = { nom: form.nom.trim(), description: form.description.trim() || null, prix: Number(form.prix), ancien_prix: form.ancien_prix ? Number(form.ancien_prix) : null, prix_achat: Number(form.prix_achat), categorie: form.categorie, stock: Number(form.stock), actif: form.actif, image_url };
+      if (!payload.nom || !Number.isFinite(payload.prix) || payload.prix <= 0 || !Number.isFinite(payload.prix_achat) || payload.prix_achat < 0 || !Number.isInteger(payload.stock) || payload.stock < 0) throw new Error("Vérifie le nom, le prix et le stock.");
       const result = editingId ? await supabase.from("produits").update(payload).eq("id", editingId) : await supabase.from("produits").insert(payload);
       if (result.error) throw result.error;
       setMessage(editingId ? "Produit modifié avec succès." : "Produit ajouté avec succès.");
@@ -135,6 +135,7 @@ export default function AdminPage() {
           <label className="text-sm">Catégorie<select value={form.categorie} onChange={(e) => setForm({ ...form, categorie: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3"><option>Femme</option><option>Homme</option><option>Enfant</option></select></label>
           <label className="text-sm">Prix (FCFA)<input required type="number" min="1" value={form.prix} onChange={(e) => setForm({ ...form, prix: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
           <label className="text-sm">Ancien prix / promotion (facultatif)<input type="number" min="1" value={form.ancien_prix} onChange={(e) => setForm({ ...form, ancien_prix: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+          <label className="text-sm">Prix d’achat (FCFA)<input required type="number" min="0" step="1" value={form.prix_achat} onChange={(e) => setForm({ ...form, prix_achat: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /><span className="mt-1 block text-xs text-gray-500">Coût payé pour acheter ce produit.</span></label>
           <label className="text-sm">Stock<input required type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
           <label className="text-sm">Photo du produit<input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm text-gray-300" /></label>
           <label className="text-sm md:col-span-2">Description<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
@@ -142,7 +143,7 @@ export default function AdminPage() {
           <div className="flex flex-wrap gap-3 md:col-span-2"><button disabled={saving} className="bg-[#D4AF37] px-7 py-3 text-sm font-bold text-black disabled:opacity-50">{saving ? "ENREGISTREMENT…" : editingId ? "ENREGISTRER LES MODIFICATIONS" : "AJOUTER LE PRODUIT"}</button>{editingId && <button type="button" onClick={resetForm} className="border border-gray-600 px-6 py-3 text-sm">ANNULER</button>}</div>
           {message && <p className="text-sm text-[#D4AF37] md:col-span-2">{message}</p>}
         </form>
-        <section className="mt-12"><h2 className="font-serif text-2xl">Produits enregistrés ({products.length})</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{products.map((p) => <article key={p.id} className="flex gap-4 border border-gray-800 p-4">{p.image_url ? <img src={p.image_url} alt="" className="h-28 w-24 object-cover" /> : <div className="flex h-28 w-24 items-center justify-center bg-[#171717] text-xs text-gray-500">Sans photo</div>}<div className="min-w-0 flex-1"><h3 className="font-semibold">{p.nom}</h3><p className="mt-1 text-sm text-[#D4AF37]">{new Intl.NumberFormat("fr-FR").format(p.prix)} FCFA</p><p className="text-xs text-gray-400">{p.categorie} · Stock : {p.stock} · {p.actif ? "Visible" : "Masqué"}</p><div className="mt-3 flex gap-4 text-xs"><button onClick={() => edit(p)} className="text-[#D4AF37] underline">Modifier</button><button onClick={() => removeProduct(p)} className="text-red-400 underline">Supprimer</button></div></div></article>)}</div></section>
+        <section className="mt-12"><h2 className="font-serif text-2xl">Produits enregistrés ({products.length})</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{products.map((p) => <article key={p.id} className="flex gap-4 border border-gray-800 p-4">{p.image_url ? <img src={p.image_url} alt="" className="h-28 w-24 object-cover" /> : <div className="flex h-28 w-24 items-center justify-center bg-[#171717] text-xs text-gray-500">Sans photo</div>}<div className="min-w-0 flex-1"><h3 className="font-semibold">{p.nom}</h3><p className="mt-1 text-sm text-[#D4AF37]">{new Intl.NumberFormat("fr-FR").format(p.prix)} FCFA</p><p className="text-xs text-gray-400">{p.categorie} · Stock : {p.stock} · Achat : {new Intl.NumberFormat("fr-FR").format(Number(p.prix_achat ?? 0))} FCFA · {p.actif ? "Visible" : "Masqué"}</p><div className="mt-3 flex gap-4 text-xs"><button onClick={() => edit(p)} className="text-[#D4AF37] underline">Modifier</button><button onClick={() => removeProduct(p)} className="text-red-400 underline">Supprimer</button></div></div></article>)}</div></section>
       </div>
       </div>
     </main>
