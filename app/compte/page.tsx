@@ -28,7 +28,7 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -62,18 +62,24 @@ export default function AccountPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setMessage(mode === "login" ? "Connexion…" : "Création du compte…");
+    const digits = phone.replace(/\D/g, "");
+    const normalizedPhone = digits.startsWith("225") ? "+" + digits : "+225" + digits;
+    if (!/^\+225\d{10}$/.test(normalizedPhone)) {
+      setMessage("Entre un numéro ivoirien valide : +225 suivi de 10 chiffres.");
+      return;
+    }
     if (mode === "signup") {
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        phone: normalizedPhone,
         password,
         options: { data: { full_name: name.trim() } },
       });
-      if (error) setMessage(error.message);
-      else if (!data.session) setMessage("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.");
-      else setMessage("Compte créé avec succès.");
+      if (error) setMessage("Création impossible : " + error.message);
+      else if (!data.session) setMessage("Supabase demande encore une confirmation. Il faut désactiver la confirmation du téléphone dans les paramètres Auth.");
+      else setMessage("Compte créé avec succès. Tu peux maintenant te connecter.");
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      setMessage(error ? "Connexion impossible : vérifie ton e-mail et ton mot de passe." : "Connexion réussie.");
+      const { error } = await supabase.auth.signInWithPassword({ phone: normalizedPhone, password });
+      setMessage(error ? "Connexion impossible : vérifie ton numéro et ton mot de passe." : "Connexion réussie.");
     }
   }
 
@@ -95,7 +101,7 @@ export default function AccountPage() {
         {session ? (
           <>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#D4AF37]/30 bg-black p-5">
-              <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.email}</p></div>
+              <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.phone ?? session.user.email}</p></div>
               <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
             </div>
             <section className="mt-10">
@@ -127,7 +133,10 @@ export default function AccountPage() {
               <button type="button" onClick={() => { setMode("signup"); setMessage(""); }} className={`flex-1 pb-3 text-sm ${mode === "signup" ? "border-b-2 border-[#D4AF37] text-[#D4AF37]" : "text-gray-500"}`}>Créer un compte</button>
             </div>
             {mode === "signup" && <label className="mb-4 block text-sm">Nom complet<input required value={name} onChange={(e) => setName(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>}
-            <label className="mb-4 block text-sm">Adresse e-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+            <label className="mb-4 block text-sm">Numéro de téléphone ivoirien
+              <input type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+225 07 00 00 00 00" className="mt-2 w-full border border-gray-700 bg-[#111] p-3" />
+              <span className="mt-1 block text-xs text-gray-500">Indicatif +225, suivi de 10 chiffres.</span>
+            </label>
             <label className="block text-sm">Mot de passe<input type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
             <button className="mt-6 w-full bg-[#D4AF37] p-3 text-sm font-bold text-black">{mode === "login" ? "SE CONNECTER" : "CRÉER MON COMPTE"}</button>
             {message && <p className="mt-4 text-sm text-[#D4AF37]">{message}</p>}
