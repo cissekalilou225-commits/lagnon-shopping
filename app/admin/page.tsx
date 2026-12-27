@@ -47,7 +47,17 @@ export default function AdminPage() {
   async function signIn(e: FormEvent) {
     e.preventDefault(); setMessage("Connexion en cours…");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setMessage(error ? "Connexion impossible : vérifie ton adresse et ton mot de passe." : "Connexion réussie.");
+    if (error) {
+      setMessage("Connexion impossible : vérifie ton adresse et ton mot de passe.");
+      return;
+    }
+    const { data: allowed, error: accessError } = await supabase.rpc("is_lagnon_admin");
+    if (accessError || !allowed) {
+      await supabase.auth.signOut();
+      setMessage("Ce compte n’est pas autorisé à accéder à l’administration.");
+      return;
+    }
+    window.location.href = "/admin/tableau-de-bord";
   }
 
   async function signOut() { await supabase.auth.signOut(); setMessage("Déconnexion effectuée."); }
