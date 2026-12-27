@@ -131,14 +131,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       setCheckoutMessage("Connecte-toi ou crée un compte client avant de confirmer ta commande.");
       return;
     }
-    const { data, error } = await (await import("@/lib/supabase")).supabase.rpc("create_lagnon_order", {
+    const { data, error } = await supabase.rpc("create_lagnon_order", {
       p_customer_name: customerName.trim(),
       p_customer_phone: customerPhone.trim(),
       p_delivery_address: customerAddress.trim(),
       p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
     });
     setCheckoutLoading(false);
-    if (error) { setCheckoutMessage(error.message); return; }
+    if (error) { whatsappWindow?.close(); setCheckoutMessage(error.message); return; }
     const order = Array.isArray(data) ? data[0] : data;
     const orderText = [
       "Bonjour Lagnon Shopping, je viens d’enregistrer ma commande sur le site.",
@@ -149,7 +149,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       "Adresse : " + customerAddress.trim(),
       "Merci de confirmer la disponibilité et les frais de livraison.",
     ].join("\\n");
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`, "_blank", "noopener,noreferrer");
+    if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`;\n    else setCheckoutMessage("Commande enregistrée. Ouvre WhatsApp pour envoyer ta référence : " + order.order_number);
     setCheckoutMessage("Commande " + order.order_number + " enregistrée ! WhatsApp va s’ouvrir pour finaliser la confirmation.");
     setItems([]);
     window.localStorage.removeItem("lagnon-shopping-cart");
