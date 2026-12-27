@@ -46,6 +46,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
+  const [checkoutMessage, setCheckoutMessage] = useState("");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
 
   useEffect(() => {
     try {
@@ -117,7 +119,41 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     "Merci de me confirmer la disponibilité et les frais de livraison.",
   ].join("\n");
 
-  const checkoutUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+
+  async function submitOrder() {
+    if (!customerDetailsComplete || items.length === 0 || checkoutLoading) return;
+    setCheckoutLoading(true);
+    setCheckoutMessage("Enregistrement de la commande…");
+    const { data: sessionData } = await (await import("@/lib/supabase")).supabase.auth.getSession();
+    if (!sessionData.session) {
+      setCheckoutLoading(false);
+      setCheckoutMessage("Connecte-toi ou crée un compte client avant de confirmer ta commande.");
+      return;
+    }
+    const { data, error } = await (await import("@/lib/supabase")).supabase.rpc("create_lagnon_order", {
+      p_customer_name: customerName.trim(),
+      p_customer_phone: customerPhone.trim(),
+      p_delivery_address: customerAddress.trim(),
+      p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
+    });
+    setCheckoutLoading(false);
+    if (error) { setCheckoutMessage(error.message); return; }
+    const order = Array.isArray(data) ? data[0] : data;
+    const orderText = [
+      "Bonjour Lagnon Shopping, je viens d’enregistrer ma commande sur le site.",
+      "Référence : " + order.order_number,
+      ...items.map((item) => "- " + item.nom + " x" + item.quantity + " : " + money(item.prix * item.quantity)),
+      "Total : " + money(Number(order.order_total)),
+      "", "Nom : " + customerName.trim(), "Téléphone : " + customerPhone.trim(),
+      "Adresse : " + customerAddress.trim(),
+      "Merci de confirmer la disponibilité et les frais de livraison.",
+    ].join("\\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`, "_blank", "noopener,noreferrer");
+    setCheckoutMessage("Commande " + order.order_number + " enregistrée ! WhatsApp va s’ouvrir pour finaliser la confirmation.");
+    setItems([]);
+    window.localStorage.removeItem("lagnon-shopping-cart");
+  }
 
   const value = useMemo(
     () => ({ items, addItem, changeQuantity, removeItem, openCart: () => setIsOpen(true) }),
@@ -231,14 +267,15 @@ export default function CartProvider({ children }: { children: ReactNode }) {
                     </label>
                   </div>
                   {customerDetailsComplete ? (
-                    <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#D8B66F] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79]">
-                      CONFIRMER SUR WHATSAPP →
-                    </a>
+                    <button type="button" onClick={submitOrder} disabled={checkoutLoading} className="mt-5 flex w-full items-center justify-center bg-[#D8B66F] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79] disabled:opacity-60">
+                      {checkoutLoading ? "ENREGISTREMENT…" : "ENREGISTRER ET CONFIRMER SUR WHATSAPP →"}
+                    </button>
                   ) : (
                     <button type="button" disabled className="mt-5 flex w-full cursor-not-allowed items-center justify-center bg-[#8C7546] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black/70">
                       REMPLISSEZ VOS COORDONNÉES
                     </button>
                   )}
+                  {checkoutMessage && <p className="mt-3 text-xs leading-5 text-[#D8B66F]">{checkoutMessage} {checkoutMessage.includes("Connecte-toi") && <a href="/compte" className="underline">Accéder à mon compte</a>}</p>}
                   <button type="button" onClick={() => setIsOpen(false)} className="mt-4 w-full text-center text-[10px] tracking-[0.15em] text-stone-400 hover:text-white">CONTINUER MES ACHATS</button>
                 </div>
               </>
