@@ -92,7 +92,7 @@ export default function Home() {
                 src={category.image}
                 alt={category.name}
                 loading="lazy"
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                className="h-full w-full object-cover brightness-[0.88] saturate-[0.72] contrast-[1.05] transition duration-700 group-hover:scale-105 group-hover:brightness-100 group-hover:saturate-100"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-7">
