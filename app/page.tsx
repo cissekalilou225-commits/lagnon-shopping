@@ -1,21 +1,20 @@
-
 const categories = [
   {
     name: "SACS FEMME",
     description: "Élégance et raffinement",
-    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900",
+    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-femme",
   },
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900",
+    image: "https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image: "https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=900",
+    image: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-enfant",
   },
 ];
@@ -48,15 +47,16 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="relative flex min-h-[600px] items-center overflow-hidden">
+      <section className="relative flex min-h-[620px] items-center overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-50"
+          className="absolute inset-0 bg-cover bg-center opacity-55"
           style={{
             backgroundImage:
-              "url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1800')",
+              "url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=90')",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
 
         <div className="relative mx-auto w-full max-w-7xl px-6 py-28">
           <p className="mb-6 text-xs tracking-[0.4em] text-[#D4AF37]">
@@ -94,11 +94,12 @@ export default function Home() {
             <a
               href={category.href}
               key={category.name}
-              className="group relative h-[420px] overflow-hidden"
+              className="group relative h-[420px] overflow-hidden bg-[#171717]"
             >
               <img
                 src={category.image}
                 alt={category.name}
+                loading="lazy"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
@@ -118,23 +119,32 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-[#17130B] px-6 py-20 text-center">
-        <p className="text-xs font-bold tracking-[0.4em] text-[#D4AF37]">
-          OFFRES SPÉCIALES
-        </p>
-        <h2 className="mt-5 font-serif text-4xl md:text-5xl">
-          Les bonnes affaires vous attendent
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-300">
-          Retrouvez nos sélections promotionnelles sur les collections
-          femme, homme et enfant.
-        </p>
-        <a
-          href="/promotions"
-          className="mt-9 inline-block border border-[#D4AF37] bg-[#D4AF37] px-10 py-4 text-xs font-bold tracking-widest text-black transition hover:bg-transparent hover:text-[#D4AF37]"
-        >
-          DÉCOUVRIR LES PROMOTIONS →
-        </a>
+      <section className="relative overflow-hidden bg-[#17130B] px-6 py-20 text-center">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-15"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1800&q=85')",
+          }}
+        />
+        <div className="relative">
+          <p className="text-xs font-bold tracking-[0.4em] text-[#D4AF37]">
+            OFFRES SPÉCIALES
+          </p>
+          <h2 className="mt-5 font-serif text-4xl md:text-5xl">
+            Les bonnes affaires vous attendent
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-300">
+            Retrouvez nos sélections promotionnelles sur les collections
+            femme, homme et enfant.
+          </p>
+          <a
+            href="/promotions"
+            className="mt-9 inline-block border border-[#D4AF37] bg-[#D4AF37] px-10 py-4 text-xs font-bold tracking-widest text-black transition hover:bg-transparent hover:text-[#D4AF37]"
+          >
+            DÉCOUVRIR LES PROMOTIONS →
+          </a>
+        </div>
       </section>
 
       <section className="px-6 py-24 text-center">
