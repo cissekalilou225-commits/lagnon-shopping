@@ -3,22 +3,19 @@ const categories = [
   {
     name: "SACS FEMME",
     description: "Élégance et raffinement",
-    image:
-      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900",
+    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=900",
     href: "/sacs-femme",
   },
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900",
+    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image:
-      "https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=900",
+    image: "https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=900",
     href: "/sacs-enfant",
   },
 ];
@@ -27,7 +24,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#090909] text-white">
       <header className="border-b border-[#D4AF37]/30 bg-black">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-6 py-5">
           <a href="/" className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center border border-[#D4AF37] text-2xl text-[#D4AF37]">
               ♛
@@ -36,15 +33,16 @@ export default function Home() {
               <p className="font-serif text-xl tracking-[0.2em] text-[#D4AF37]">
                 LAGNON
               </p>
-              <p className="text-[10px] tracking-[0.35em]">
-                SHOPPING
-              </p>
+              <p className="text-[10px] tracking-[0.35em]">SHOPPING</p>
             </div>
           </a>
 
-          <nav className="flex gap-6 text-xs tracking-widest">
+          <nav className="flex flex-wrap items-center gap-5 text-xs tracking-widest">
             <a href="/" className="hover:text-[#D4AF37]">ACCUEIL</a>
             <a href="#collections" className="hover:text-[#D4AF37]">COLLECTIONS</a>
+            <a href="/promotions" className="font-bold text-[#D4AF37] hover:text-white">
+              PROMOTIONS
+            </a>
             <a href="#contact" className="hover:text-[#D4AF37]">CONTACT</a>
           </nav>
         </div>
@@ -87,13 +85,8 @@ export default function Home() {
           <p className="text-xs tracking-[0.4em] text-[#D4AF37]">
             TROUVEZ VOTRE STYLE
           </p>
-          <h2 className="mt-4 font-serif text-4xl">
-            Nos trois univers
-          </h2>
+          <h2 className="mt-4 font-serif text-4xl">Nos trois univers</h2>
           <div className="mx-auto mt-5 h-px w-20 bg-[#D4AF37]" />
-          <p className="mt-5 text-sm text-gray-400">
-            Chaque collection possède sa propre boutique.
-          </p>
         </div>
 
         <div className="grid gap-7 md:grid-cols-3">
@@ -109,7 +102,6 @@ export default function Home() {
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-
               <div className="absolute bottom-8 left-7">
                 <h3 className="font-serif text-2xl text-[#D4AF37]">
                   {category.name}
@@ -126,7 +118,26 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-[#D4AF37]/20 bg-[#111] px-6 py-20 text-center">
+      <section className="bg-[#17130B] px-6 py-20 text-center">
+        <p className="text-xs font-bold tracking-[0.4em] text-[#D4AF37]">
+          OFFRES SPÉCIALES
+        </p>
+        <h2 className="mt-5 font-serif text-4xl md:text-5xl">
+          Les bonnes affaires vous attendent
+        </h2>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-300">
+          Retrouvez nos sélections promotionnelles sur les collections
+          femme, homme et enfant.
+        </p>
+        <a
+          href="/promotions"
+          className="mt-9 inline-block border border-[#D4AF37] bg-[#D4AF37] px-10 py-4 text-xs font-bold tracking-widest text-black transition hover:bg-transparent hover:text-[#D4AF37]"
+        >
+          DÉCOUVRIR LES PROMOTIONS →
+        </a>
+      </section>
+
+      <section className="px-6 py-24 text-center">
         <p className="text-xs tracking-[0.4em] text-[#D4AF37]">
           LAGNON SHOPPING
         </p>
@@ -134,13 +145,9 @@ export default function Home() {
           Le chic dans chaque détail.
         </h2>
         <div className="mx-auto mt-7 h-px w-20 bg-[#D4AF37]" />
-        <p className="mx-auto mt-7 max-w-xl text-sm leading-7 text-gray-400">
-          Votre style mérite ce qu'il y a de plus élégant.
-          Bienvenue dans l'univers Lagnon Shopping.
-        </p>
       </section>
 
-      <footer id="contact" className="bg-black px-6 py-10">
+      <footer id="contact" className="border-t border-[#D4AF37]/30 bg-black px-6 py-10">
         <div className="mx-auto max-w-7xl text-center">
           <p className="font-serif text-xl tracking-[0.25em] text-[#D4AF37]">
             LAGNON SHOPPING
