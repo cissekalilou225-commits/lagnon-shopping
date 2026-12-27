@@ -1,3 +1,4 @@
+// Espace administrateur : gestion des produits uniquement. La liste des administrateurs reste masquée.
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
