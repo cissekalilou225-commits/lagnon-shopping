@@ -1,0 +1,139 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+
+type Order = {
+  id: string;
+  order_number: string;
+  total: number;
+  status: string;
+  created_at: string;
+  order_items: { product_name: string; quantity: number; unit_price: number }[];
+};
+
+const statusLabels: Record<string, string> = {
+  pending: "En attente de confirmation",
+  confirmed: "Confirmée",
+  preparing: "En préparation",
+  shipped: "Expédiée",
+  delivered: "Livrée",
+  cancelled: "Annulée",
+};
+const money = (n: number) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+
+export default function AccountPage() {
+  const [session, setSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+
+  async function loadOrders() {
+    setOrdersLoading(true);
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, order_number, total, status, created_at, order_items(product_name, quantity, unit_price)")
+      .order("created_at", { ascending: false });
+    if (error) setMessage("Impossible de charger les commandes : " + error.message);
+    else setOrders((data as Order[]) ?? []);
+    setOrdersLoading(false);
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setLoading(false);
+      if (data.session) void loadOrders();
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      if (next) void loadOrders();
+      else setOrders([]);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setMessage(mode === "login" ? "Connexion…" : "Création du compte…");
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { full_name: name.trim() } },
+      });
+      if (error) setMessage(error.message);
+      else if (!data.session) setMessage("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.");
+      else setMessage("Compte créé avec succès.");
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      setMessage(error ? "Connexion impossible : vérifie ton e-mail et ton mot de passe." : "Connexion réussie.");
+    }
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    setSession(null);
+    setOrders([]);
+    setMessage("Tu es déconnecté.");
+  }
+
+  if (loading) return <main className="min-h-screen bg-[#090909] p-10 text-white">Chargement…</main>;
+
+  return (
+    <main className="min-h-screen bg-[#090909] px-5 py-12 text-white">
+      <div className="mx-auto max-w-4xl">
+        <Link href="/" className="text-xs tracking-widest text-[#D4AF37]">← RETOUR À LA BOUTIQUE</Link>
+        <p className="mt-10 text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p>
+        <h1 className="mt-3 font-serif text-4xl">Mon compte</h1>
+        {session ? (
+          <>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#D4AF37]/30 bg-black p-5">
+              <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.email}</p></div>
+              <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
+            </div>
+            <section className="mt-10">
+              <h2 className="font-serif text-2xl text-[#D4AF37]">Mes commandes</h2>
+              {ordersLoading ? <p className="mt-5 text-gray-400">Chargement des commandes…</p> : orders.length === 0 ? (
+                <p className="mt-5 border border-white/10 p-6 text-sm text-gray-400">Aucune commande enregistrée pour le moment.</p>
+              ) : (
+                <div className="mt-5 space-y-4">
+                  {orders.map((order) => (
+                    <article key={order.id} className="border border-white/10 bg-black p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div><p className="text-xs text-[#D4AF37]">{order.order_number}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.created_at).toLocaleDateString("fr-FR")}</p></div>
+                        <span className="border border-[#D4AF37]/50 px-3 py-1 text-xs text-[#D4AF37]">{statusLabels[order.status] ?? order.status}</span>
+                      </div>
+                      <div className="mt-4 space-y-2 text-sm text-gray-300">
+                        {(order.order_items ?? []).map((item, index) => <p key={index}>{item.product_name} × {item.quantity} — {money(item.unit_price * item.quantity)}</p>)}
+                      </div>
+                      <p className="mt-4 border-t border-white/10 pt-3 text-right font-semibold text-[#D4AF37]">Total : {money(Number(order.total))}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        ) : (
+          <form onSubmit={submit} className="mt-8 max-w-md border border-[#D4AF37]/30 bg-black p-7">
+            <div className="mb-6 flex border-b border-white/10">
+              <button type="button" onClick={() => { setMode("login"); setMessage(""); }} className={`flex-1 pb-3 text-sm ${mode === "login" ? "border-b-2 border-[#D4AF37] text-[#D4AF37]" : "text-gray-500"}`}>Connexion</button>
+              <button type="button" onClick={() => { setMode("signup"); setMessage(""); }} className={`flex-1 pb-3 text-sm ${mode === "signup" ? "border-b-2 border-[#D4AF37] text-[#D4AF37]" : "text-gray-500"}`}>Créer un compte</button>
+            </div>
+            {mode === "signup" && <label className="mb-4 block text-sm">Nom complet<input required value={name} onChange={(e) => setName(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>}
+            <label className="mb-4 block text-sm">Adresse e-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+            <label className="block text-sm">Mot de passe<input type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+            <button className="mt-6 w-full bg-[#D4AF37] p-3 text-sm font-bold text-black">{mode === "login" ? "SE CONNECTER" : "CRÉER MON COMPTE"}</button>
+            {message && <p className="mt-4 text-sm text-[#D4AF37]">{message}</p>}
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
