@@ -2,19 +2,19 @@ const categories = [
   {
     name: "SACS FEMME",
     description: "Élégance et raffinement",
-    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-femme",
   },
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image: "https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-enfant",
   },
 ];
@@ -52,7 +52,7 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center opacity-55"
           style={{
             backgroundImage:
-              "url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=90')",
+              "url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2000&q=90')",
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-black/20" />
