@@ -1,5 +1,6 @@
 "use client";
 
+import { supabase } from "@/lib/supabase";
 import {
   createContext,
   useCallback,
@@ -125,34 +126,58 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     if (!customerDetailsComplete || items.length === 0 || checkoutLoading) return;
     setCheckoutLoading(true);
     setCheckoutMessage("Enregistrement de la commande…");
-    const { data: sessionData } = await (await import("@/lib/supabase")).supabase.auth.getSession();
-    if (!sessionData.session) {
+    const whatsappWindow = window.open("about:blank", "_blank");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        whatsappWindow?.close();
+        setCheckoutMessage("Connecte-toi ou crée un compte client avant de confirmer ta commande.");
+        return;
+      }
+
+      const { data, error } = await supabase.rpc("create_lagnon_order", {
+        p_customer_name: customerName.trim(),
+        p_customer_phone: customerPhone.trim(),
+        p_delivery_address: customerAddress.trim(),
+        p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
+      });
+      if (error) {
+        whatsappWindow?.close();
+        setCheckoutMessage(error.message);
+        return;
+      }
+
+      const order = Array.isArray(data) ? data[0] : data;
+      if (!order?.order_number) {
+        whatsappWindow?.close();
+        setCheckoutMessage("La commande a été enregistrée, mais sa référence n’a pas pu être récupérée. Consulte ton compte client.");
+        return;
+      }
+      const orderText = [
+        "Bonjour Lagnon Shopping, je viens d’enregistrer ma commande sur le site.",
+        "Référence : " + order.order_number,
+        ...items.map((item) => "- " + item.nom + " x" + item.quantity + " : " + money(item.prix * item.quantity)),
+        "Total : " + money(Number(order.order_total)),
+        "",
+        "Nom : " + customerName.trim(),
+        "Téléphone : " + customerPhone.trim(),
+        "Adresse : " + customerAddress.trim(),
+        "Merci de confirmer la disponibilité et les frais de livraison.",
+      ].join("\n");
+      if (whatsappWindow) {
+        whatsappWindow.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`;
+      } else {
+        setCheckoutMessage("Commande enregistrée. Référence : " + order.order_number + ". Consulte ton compte client.");
+      }
+      setCheckoutMessage("Commande " + order.order_number + " enregistrée ! WhatsApp va s’ouvrir pour finaliser la confirmation.");
+      setItems([]);
+      window.localStorage.removeItem("lagnon-shopping-cart");
+    } catch (error) {
+      whatsappWindow?.close();
+      setCheckoutMessage(error instanceof Error ? error.message : "Une erreur est survenue pendant la commande.");
+    } finally {
       setCheckoutLoading(false);
-      setCheckoutMessage("Connecte-toi ou crée un compte client avant de confirmer ta commande.");
-      return;
     }
-    const { data, error } = await supabase.rpc("create_lagnon_order", {
-      p_customer_name: customerName.trim(),
-      p_customer_phone: customerPhone.trim(),
-      p_delivery_address: customerAddress.trim(),
-      p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
-    });
-    setCheckoutLoading(false);
-    if (error) { whatsappWindow?.close(); setCheckoutMessage(error.message); return; }
-    const order = Array.isArray(data) ? data[0] : data;
-    const orderText = [
-      "Bonjour Lagnon Shopping, je viens d’enregistrer ma commande sur le site.",
-      "Référence : " + order.order_number,
-      ...items.map((item) => "- " + item.nom + " x" + item.quantity + " : " + money(item.prix * item.quantity)),
-      "Total : " + money(Number(order.order_total)),
-      "", "Nom : " + customerName.trim(), "Téléphone : " + customerPhone.trim(),
-      "Adresse : " + customerAddress.trim(),
-      "Merci de confirmer la disponibilité et les frais de livraison.",
-    ].join("\\n");
-    if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`;\n    else setCheckoutMessage("Commande enregistrée. Ouvre WhatsApp pour envoyer ta référence : " + order.order_number);
-    setCheckoutMessage("Commande " + order.order_number + " enregistrée ! WhatsApp va s’ouvrir pour finaliser la confirmation.");
-    setItems([]);
-    window.localStorage.removeItem("lagnon-shopping-cart");
   }
 
   const value = useMemo(
