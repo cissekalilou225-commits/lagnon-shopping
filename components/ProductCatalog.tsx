@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useCart } from "@/components/CartProvider";
 
 type Product = {
   id: string;
@@ -27,6 +28,7 @@ export default function ProductCatalog({
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const { addItem } = useCart();
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -168,18 +170,23 @@ export default function ProductCatalog({
                   : "Disponible en stock"}
               </p>
 
-              <a
-                href={`https://wa.me/22579803489?text=${encodeURIComponent(
-                  `Bonjour Lagnon Shopping, je souhaite commander : ${product.nom} au prix de ${money(product.prix)}.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Commander ${product.nom} sur WhatsApp`}
+              <button
+                type="button"
+                onClick={() =>
+                  addItem({
+                    id: product.id,
+                    nom: product.nom,
+                    prix: product.prix,
+                    image_url: product.image_url,
+                    stock: product.stock,
+                  })
+                }
+                aria-label={`Ajouter ${product.nom} au panier`}
                 className="mt-6 flex w-full items-center justify-center gap-3 bg-[#D4AF37] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79]"
               >
-                <span>COMMANDER CE MODÈLE</span>
-                <span aria-hidden="true">→</span>
-              </a>
+                <span>AJOUTER AU PANIER</span>
+                <span aria-hidden="true">＋</span>
+              </button>
             </div>
           </article>
         );
