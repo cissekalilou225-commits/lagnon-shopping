@@ -35,6 +35,7 @@ export default function Home() {
             <a href="/" className="transition hover:text-[#D8B66F]">ACCUEIL</a>
             <a href="#collections" className="transition hover:text-[#D8B66F]">COLLECTIONS</a>
             <a href="/promotions" className="font-semibold text-[#D8B66F] transition hover:text-white">PROMOTIONS</a>
+            <a href="/compte" className="transition hover:text-[#D8B66F]">MON COMPTE</a>
             <a href="#contact" className="transition hover:text-[#D8B66F]">CONTACT</a>
           </nav>
         </div>
