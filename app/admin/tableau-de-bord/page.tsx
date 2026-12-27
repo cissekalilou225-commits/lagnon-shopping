@@ -38,12 +38,29 @@ export default function AdminDashboardPage(){
   const pending=orders.filter(o=>["pending","confirmed","preparing"].includes(o.status)).length;
   const revenue=orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
   const low=products.filter(p=>p.actif&&Number(p.stock)<=5);
+  const now=new Date();
+  const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const weekStart=new Date(todayStart);
+  weekStart.setDate(todayStart.getDate()-((todayStart.getDay()+6)%7));
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const revenueSince=(start:Date)=>orders
+    .filter(o=>o.status!=="cancelled"&&new Date(o.created_at)>=start)
+    .reduce((sum,o)=>sum+Number(o.total||0),0);
+  const periodRevenue=[
+    ["Aujourd’hui",money(revenueSince(todayStart))],
+    ["Cette semaine",money(revenueSince(weekStart))],
+    ["Ce mois-ci",money(revenueSince(monthStart))]
+  ];
   const cards=[["Chiffre d’affaires",money(revenue)],["Commandes",String(orders.length)],["À traiter",String(pending)],["Produits en stock faible",String(low.length)]];
   return <main className="min-h-screen bg-[#090909] text-white"><SiteHeader/><div className="mx-auto max-w-6xl px-5 py-10">
     <Link href="/admin" className="text-xs tracking-widest text-[#D4AF37]">← ESPACE ADMIN</Link>
     <div className="mt-4 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p><h1 className="mt-2 font-serif text-3xl">Tableau de bord</h1><p className="mt-2 text-sm text-gray-400">Vue générale de l’activité de la boutique.</p></div><button onClick={()=>{setLoading(true);void load();}} className="border border-[#D4AF37] px-4 py-2 text-xs text-[#D4AF37]">ACTUALISER</button></div>
     {message&&<p className="mt-4 text-sm text-amber-300">{message}</p>}
     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cards.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+    <section className="mt-8">
+      <h2 className="mb-4 font-serif text-xl">Détail du chiffre d’affaires</h2>
+      <div className="grid gap-4 sm:grid-cols-3">{periodRevenue.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+    </section>
     <div className="mt-10 grid gap-6 lg:grid-cols-2">
       <section className="border border-white/10 bg-black p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">Commandes récentes</h2><Link href="/admin/commandes" className="text-xs text-[#D4AF37] underline">Voir tout</Link></div>
       {orders.length===0?<p className="mt-5 text-sm text-gray-500">Aucune commande pour le moment.</p>:<div className="mt-4 space-y-3">{orders.slice(0,5).map(o=><div key={o.id} className="flex justify-between gap-3 border-t border-white/10 pt-3 text-sm"><div><p>{o.order_number||"Commande"}</p><p className="text-xs text-gray-500">{o.customer_name} · {new Date(o.created_at).toLocaleDateString("fr-FR")}</p></div><p className="whitespace-nowrap text-[#D4AF37]">{money(Number(o.total))}</p></div>)}</div>}</section>
