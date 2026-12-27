@@ -147,3 +147,6 @@ drop policy if exists "Admins can read admin list" on public.admin_users;
 revoke all on table public.admin_users from anon, authenticated;
 revoke all on function public.add_lagnon_admin(text) from anon, authenticated;
 revoke all on function public.remove_lagnon_admin(text) from anon, authenticated;
+
+-- Bloque aussi l'ancienne fonction de lecture de la liste des administrateurs.
+revoke all on function public.list_lagnon_admins() from public, anon, authenticated;
