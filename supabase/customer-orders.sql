@@ -25,24 +25,10 @@ create table if not exists public.order_items (
   image_url text
 );
 
--- Aligne product_id sur public.produits.id (UUID dans le projet Lagnon).
--- Les anciennes références non-UUID sont mises à NULL ; les noms/prix des lignes restent conservés.
-do $
-begin
-  if exists (
-    select 1
-    from information_schema.columns
-    where table_schema = 'public'
-      and table_name = 'order_items'
-      and column_name = 'product_id'
-      and data_type <> 'uuid'
-  ) then
-    alter table public.order_items
-      alter column product_id type uuid
-      using (
-        case
-          when product_id is null then null
-          when product_id::text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+-- Garantit le type UUID attendu par public.produits.id.
+-- Les anciennes références de produit sont réinitialisées, mais les détails des commandes sont conservés.
+alter table public.order_items drop column if exists product_id;
+alter table public.order_items add column product_id uuid;
 
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
