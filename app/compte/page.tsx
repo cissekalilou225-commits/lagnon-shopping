@@ -68,17 +68,20 @@ export default function AccountPage() {
       setMessage("Entre un numéro ivoirien valide : +225 suivi de 10 chiffres.");
       return;
     }
+    // Use a private deterministic email alias so customers can use phone + password
+    // without enabling Supabase SMS/phone OTP.
+    const phoneAlias = normalizedPhone.replace(/\D/g, "") + "@clients.lagnon.invalid";
     if (mode === "signup") {
       const { data, error } = await supabase.auth.signUp({
-        phone: normalizedPhone,
+        email: phoneAlias,
         password,
-        options: { data: { full_name: name.trim() } },
+        options: { data: { full_name: name.trim(), phone: normalizedPhone } },
       });
       if (error) setMessage("Création impossible : " + error.message);
-      else if (!data.session) setMessage("Supabase demande encore une confirmation. Il faut désactiver la confirmation du téléphone dans les paramètres Auth.");
-      else setMessage("Compte créé avec succès. Tu peux maintenant te connecter.");
+      else if (!data.session) setMessage("La confirmation par e-mail est encore activée dans Supabase. Il faut la désactiver pour permettre une inscription immédiate sans message.");
+      else setMessage("Compte créé avec succès. Tu peux maintenant te connecter avec ton numéro et ton mot de passe.");
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ phone: normalizedPhone, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: phoneAlias, password });
       setMessage(error ? "Connexion impossible : vérifie ton numéro et ton mot de passe." : "Connexion réussie.");
     }
   }
@@ -101,7 +104,7 @@ export default function AccountPage() {
         {session ? (
           <>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#D4AF37]/30 bg-black p-5">
-              <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.phone ?? session.user.email}</p></div>
+              <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.user_metadata?.phone ?? session.user.phone ?? "Compte client"}</p></div>
               <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
             </div>
             <section className="mt-10">
