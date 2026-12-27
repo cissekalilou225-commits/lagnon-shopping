@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import SiteHeader from "@/components/SiteHeader";
 
 type Order = {
   id: string;
@@ -96,7 +97,7 @@ export default function AccountPage() {
   if (loading) return <main className="min-h-screen bg-[#090909] p-10 text-white">Chargement…</main>;
 
   return (
-    <main className="min-h-screen bg-[#090909] px-5 py-12 text-white">
+    <main className="min-h-screen bg-[#090909] text-white">\n      <SiteHeader />\n      <div className="px-5 py-12">
       <div className="mx-auto max-w-4xl">
         <Link href="/" className="text-xs tracking-widest text-[#D4AF37]">← RETOUR À LA BOUTIQUE</Link>
         <p className="mt-10 text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p>
