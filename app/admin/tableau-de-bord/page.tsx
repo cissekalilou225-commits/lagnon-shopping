@@ -1,0 +1,55 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import SiteHeader from "@/components/SiteHeader";
+
+type Order = { id:string; order_number:string; customer_name:string; total:number; status:string; created_at:string };
+type Product = { id:string; nom:string; stock:number; actif:boolean };
+const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(n)+" FCFA";
+
+export default function AdminDashboardPage(){
+  const [loading,setLoading]=useState(true);
+  const [allowed,setAllowed]=useState(false);
+  const [orders,setOrders]=useState<Order[]>([]);
+  const [products,setProducts]=useState<Product[]>([]);
+  const [message,setMessage]=useState("");
+
+  useEffect(()=>{ void load(); },[]);
+  async function load(){
+    const {data:auth}=await supabase.auth.getSession();
+    if(!auth.session){setAllowed(false);setLoading(false);return;}
+    const {data:admin}=await supabase.rpc("is_lagnon_admin");
+    if(!admin){setAllowed(false);setLoading(false);return;}
+    setAllowed(true);
+    const [o,p]=await Promise.all([
+      supabase.from("orders").select("id,order_number,customer_name,total,status,created_at").order("created_at",{ascending:false}),
+      supabase.from("produits").select("id,nom,stock,actif")
+    ]);
+    if(o.error)setMessage("Commandes : "+o.error.message);
+    else setOrders((o.data as Order[])??[]);
+    if(p.error)setMessage("Produits : "+p.error.message);
+    else setProducts((p.data as Product[])??[]);
+    setLoading(false);
+  }
+  if(loading)return <main className="min-h-screen bg-[#090909] p-10 text-white">Chargement…</main>;
+  if(!allowed)return <main className="min-h-screen bg-[#090909] p-10 text-white"><h1 className="text-2xl">Accès réservé aux administrateurs</h1><Link className="mt-4 inline-block text-[#D4AF37] underline" href="/admin">Retour à l’administration</Link></main>;
+  const pending=orders.filter(o=>["pending","confirmed","preparing"].includes(o.status)).length;
+  const revenue=orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.total||0),0);
+  const low=products.filter(p=>p.actif&&Number(p.stock)<=5);
+  const cards=[["Chiffre d’affaires",money(revenue)],["Commandes",String(orders.length)],["À traiter",String(pending)],["Produits en stock faible",String(low.length)]];
+  return <main className="min-h-screen bg-[#090909] text-white"><SiteHeader/><div className="mx-auto max-w-6xl px-5 py-10">
+    <Link href="/admin" className="text-xs tracking-widest text-[#D4AF37]">← ESPACE ADMIN</Link>
+    <div className="mt-4 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p><h1 className="mt-2 font-serif text-3xl">Tableau de bord</h1><p className="mt-2 text-sm text-gray-400">Vue générale de l’activité de la boutique.</p></div><button onClick={()=>{setLoading(true);void load();}} className="border border-[#D4AF37] px-4 py-2 text-xs text-[#D4AF37]">ACTUALISER</button></div>
+    {message&&<p className="mt-4 text-sm text-amber-300">{message}</p>}
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cards.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+    <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <section className="border border-white/10 bg-black p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">Commandes récentes</h2><Link href="/admin/commandes" className="text-xs text-[#D4AF37] underline">Voir tout</Link></div>
+      {orders.length===0?<p className="mt-5 text-sm text-gray-500">Aucune commande pour le moment.</p>:<div className="mt-4 space-y-3">{orders.slice(0,5).map(o=><div key={o.id} className="flex justify-between gap-3 border-t border-white/10 pt-3 text-sm"><div><p>{o.order_number||"Commande"}</p><p className="text-xs text-gray-500">{o.customer_name} · {new Date(o.created_at).toLocaleDateString("fr-FR")}</p></div><p className="whitespace-nowrap text-[#D4AF37]">{money(Number(o.total))}</p></div>)}</div>}</section>
+      <section className="border border-white/10 bg-black p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">Alertes de stock</h2><Link href="/admin/stock" className="text-xs text-[#D4AF37] underline">Gérer le stock</Link></div>
+      {low.length===0?<p className="mt-5 text-sm text-gray-500">Aucune alerte. Tous les produits ont plus de 5 unités.</p>:<div className="mt-4 space-y-3">{low.slice(0,8).map(p=><div key={p.id} className="flex justify-between border-t border-white/10 pt-3 text-sm"><span>{p.nom}</span><span className={p.stock===0?"text-red-400":"text-amber-300"}>{p.stock} unité(s)</span></div>)}</div>}</section>
+    </div>
+    <div className="mt-8 flex flex-wrap gap-3"><Link href="/admin" className="bg-[#D4AF37] px-5 py-3 text-xs font-bold text-black">GÉRER LES PRODUITS</Link><Link href="/admin/stock" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">GESTION DU STOCK</Link><Link href="/admin/commandes" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">COMMANDES</Link></div>
+  </div></main>;
+}
