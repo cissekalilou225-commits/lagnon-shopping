@@ -20,18 +20,12 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminChecking, setAdminChecking] = useState(true);
-  const [adminEmails, setAdminEmails] = useState<string[]>([]);
-  const [newAdminEmail, setNewAdminEmail] = useState("");
-  const [adminMessage, setAdminMessage] = useState("");
 
   async function loadAdminAccess() {
     const { data: allowed, error: allowedError } = await supabase.rpc("is_lagnon_admin");
     if (allowedError || !allowed) { setIsAdmin(false); setProducts([]); setMessage("Ce compte n’est pas autorisé à accéder à l’administration."); setAdminChecking(false); return; }
     setIsAdmin(true);
     setAdminChecking(false);
-    const { data, error } = await supabase.rpc("list_lagnon_admins");
-    if (error) setAdminMessage("Chargement des administrateurs impossible : " + error.message);
-    else setAdminEmails((data ?? []).map((row: { email: string }) => row.email));
   }
 
   async function loadProducts() {
@@ -44,7 +38,7 @@ export default function AdminPage() {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setChecking(false); if (data.session) { loadAdminAccess(); loadProducts(); } });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
-      if (next) { setAdminChecking(true); loadAdminAccess(); loadProducts(); } else { setProducts([]); setIsAdmin(false); setAdminEmails([]); setAdminChecking(false); }
+      if (next) { setAdminChecking(true); loadAdminAccess(); loadProducts(); } else { setProducts([]); setIsAdmin(false); setAdminChecking(false); }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -56,20 +50,6 @@ export default function AdminPage() {
   }
 
   async function signOut() { await supabase.auth.signOut(); setMessage("Déconnexion effectuée."); }
-
-  async function addAdmin(e: FormEvent) {
-    e.preventDefault(); setAdminMessage("Ajout en cours…");
-    const { error } = await supabase.rpc("add_lagnon_admin", { p_email: newAdminEmail.trim() });
-    if (error) setAdminMessage(error.message);
-    else { setAdminMessage("Administrateur ajouté."); setNewAdminEmail(""); await loadAdminAccess(); }
-  }
-
-  async function removeAdmin(targetEmail: string) {
-    if (!window.confirm("Retirer les droits administrateur de " + targetEmail + " ?")) return;
-    const { error } = await supabase.rpc("remove_lagnon_admin", { p_email: targetEmail });
-    if (error) setAdminMessage(error.message);
-    else { setAdminMessage("Accès administrateur retiré."); await loadAdminAccess(); }
-  }
 
   function edit(product: Product) {
     setEditingId(product.id);
@@ -136,16 +116,6 @@ export default function AdminPage() {
           <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
           <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
         </div>
-        <section className="mt-8 border border-[#D4AF37]/30 bg-black p-6">
-          <h2 className="font-serif text-2xl text-[#D4AF37]">Gestion des administrateurs</h2>
-          <p className="mt-2 text-sm text-gray-400">Seuls les administrateurs autorisés peuvent gérer les accès.</p>
-          <form onSubmit={addAdmin} className="mt-5 flex flex-wrap gap-3">
-            <input type="email" required value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} placeholder="Adresse e-mail du compte existant" className="min-w-0 flex-1 border border-gray-700 bg-[#111] p-3 text-sm" />
-            <button className="bg-[#D4AF37] px-5 py-3 text-xs font-bold text-black">AJOUTER</button>
-          </form>
-          {adminMessage && <p className="mt-3 text-sm text-[#D4AF37]">{adminMessage}</p>}
-          <div className="mt-5 space-y-3">{adminEmails.map((admin) => <div key={admin} className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3"><span className="text-sm">{admin}</span><button onClick={() => removeAdmin(admin)} className="text-xs text-red-400 underline">Retirer l’accès</button></div>)}</div>
-        </section>
         <form onSubmit={saveProduct} className="mt-8 grid gap-4 border border-[#D4AF37]/30 bg-black p-6 md:grid-cols-2">
           <h2 className="font-serif text-2xl text-[#D4AF37] md:col-span-2">{editingId ? "Modifier le produit" : "Ajouter un produit"}</h2>
           <label className="text-sm">Nom du produit<input required value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
