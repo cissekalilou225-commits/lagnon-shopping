@@ -43,6 +43,9 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
 
   useEffect(() => {
     try {
@@ -96,11 +99,22 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const total = items.reduce((sum, item) => sum + item.prix * item.quantity, 0);
 
+  const customerDetailsComplete =
+    customerName.trim().length > 1 &&
+    customerPhone.trim().length >= 6 &&
+    customerAddress.trim().length > 3;
+
   const message = [
     "Bonjour Lagnon Shopping, je souhaite commander :",
     ...items.map((item) => `- ${item.nom} x${item.quantity} : ${money(item.prix * item.quantity)}`),
     `Total : ${money(total)}`,
-    "Merci de me confirmer la disponibilité et la livraison.",
+    "",
+    "MES COORDONNÉES",
+    `Nom : ${customerName.trim()}`,
+    `Téléphone : ${customerPhone.trim()}`,
+    `Adresse de livraison : ${customerAddress.trim()}`,
+    "",
+    "Merci de me confirmer la disponibilité et les frais de livraison.",
   ].join("\n");
 
   const checkoutUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -177,10 +191,54 @@ export default function CartProvider({ children }: { children: ReactNode }) {
                     <span>Sous-total ({totalItems} article{totalItems > 1 ? "s" : ""})</span>
                     <strong className="text-lg text-[#D8B66F]">{money(total)}</strong>
                   </div>
-                  <p className="mt-2 text-[11px] leading-5 text-stone-500">Les frais de livraison seront confirmés avec vous sur WhatsApp.</p>
-                  <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#D8B66F] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79]">
-                    COMMANDER SUR WHATSAPP →
-                  </a>
+                  <p className="mt-2 text-[11px] leading-5 text-stone-500">Renseignez vos coordonnées pour préparer votre commande. Les frais de livraison seront confirmés sur WhatsApp.</p>
+                  <div className="mt-5 space-y-3">
+                    <label className="block text-[10px] font-semibold tracking-[0.15em] text-[#D8B66F]">
+                      NOM COMPLET
+                      <input
+                        type="text"
+                        autoComplete="name"
+                        required
+                        value={customerName}
+                        onChange={(event) => setCustomerName(event.target.value)}
+                        placeholder="Votre nom et prénom"
+                        className="mt-2 w-full border border-white/15 bg-black px-4 py-3 text-sm font-normal tracking-normal text-white outline-none placeholder:text-stone-600 focus:border-[#D8B66F]"
+                      />
+                    </label>
+                    <label className="block text-[10px] font-semibold tracking-[0.15em] text-[#D8B66F]">
+                      NUMÉRO DE TÉLÉPHONE
+                      <input
+                        type="tel"
+                        autoComplete="tel"
+                        required
+                        value={customerPhone}
+                        onChange={(event) => setCustomerPhone(event.target.value)}
+                        placeholder="Ex. +225 07 00 00 00 00"
+                        className="mt-2 w-full border border-white/15 bg-black px-4 py-3 text-sm font-normal tracking-normal text-white outline-none placeholder:text-stone-600 focus:border-[#D8B66F]"
+                      />
+                    </label>
+                    <label className="block text-[10px] font-semibold tracking-[0.15em] text-[#D8B66F]">
+                      ADRESSE DE LIVRAISON
+                      <textarea
+                        autoComplete="street-address"
+                        required
+                        rows={2}
+                        value={customerAddress}
+                        onChange={(event) => setCustomerAddress(event.target.value)}
+                        placeholder="Ville, quartier, rue et repère"
+                        className="mt-2 w-full resize-y border border-white/15 bg-black px-4 py-3 text-sm font-normal tracking-normal text-white outline-none placeholder:text-stone-600 focus:border-[#D8B66F]"
+                      />
+                    </label>
+                  </div>
+                  {customerDetailsComplete ? (
+                    <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#D8B66F] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black transition hover:bg-[#E8CB79]">
+                      CONFIRMER SUR WHATSAPP →
+                    </a>
+                  ) : (
+                    <button type="button" disabled className="mt-5 flex w-full cursor-not-allowed items-center justify-center bg-[#8C7546] px-5 py-4 text-[10px] font-extrabold tracking-[0.18em] text-black/70">
+                      REMPLISSEZ VOS COORDONNÉES
+                    </button>
+                  )}
                   <button type="button" onClick={() => setIsOpen(false)} className="mt-4 w-full text-center text-[10px] tracking-[0.15em] text-stone-400 hover:text-white">CONTINUER MES ACHATS</button>
                 </div>
               </>
