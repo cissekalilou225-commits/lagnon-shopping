@@ -1,3 +1,5 @@
+import SiteHeader from "@/components/SiteHeader";
+
 const categories = [
   {
     name: "SACS FEMME",
@@ -22,24 +24,7 @@ const categories = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#080808] text-white">
-      <header className="sticky top-0 z-30 border-b border-[#C9A45C]/25 bg-[#080808]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-6 py-3">
-          <a href="/" aria-label="Lagnon Shopping - Accueil" className="flex items-center gap-3">
-            <img src="/logo-lagnon.svg" alt="Logo Lagnon Shopping" className="h-14 w-14 object-contain" />
-            <div>
-              <p className="font-serif text-xl tracking-[0.2em] text-[#D8B66F]">LAGNON</p>
-              <p className="text-[10px] tracking-[0.38em] text-stone-300">SHOPPING</p>
-            </div>
-          </a>
-          <nav className="flex flex-wrap items-center gap-5 text-[11px] tracking-[0.18em] text-stone-200">
-            <a href="/" className="transition hover:text-[#D8B66F]">ACCUEIL</a>
-            <a href="#collections" className="transition hover:text-[#D8B66F]">COLLECTIONS</a>
-            <a href="/promotions" className="font-semibold text-[#D8B66F] transition hover:text-white">PROMOTIONS</a>
-            <a href="/compte" className="transition hover:text-[#D8B66F]">MON COMPTE</a>
-            <a href="#contact" className="transition hover:text-[#D8B66F]">CONTACT</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="relative flex min-h-[650px] items-center overflow-hidden">
         <div
