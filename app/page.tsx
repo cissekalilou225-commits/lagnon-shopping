@@ -8,13 +8,13 @@ const categories = [
   {
     name: "SACS HOMME",
     description: "Le style au quotidien",
-    image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1579556397147-48e5ffa85b84?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-homme",
   },
   {
     name: "SACS ENFANT",
     description: "Des modèles pleins de charme",
-    image: "https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1576252951301-3b7b1e4278d0?auto=format&fit=crop&w=1200&q=85",
     href: "/sacs-enfant",
   },
 ];
