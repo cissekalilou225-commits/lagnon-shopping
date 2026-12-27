@@ -111,7 +111,9 @@ export default function AdminPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#090909] text-white">\n      <SiteHeader />\n      <div className="px-5 py-10">
+    <main className="min-h-screen bg-[#090909] text-white">
+      <SiteHeader />
+      <div className="px-5 py-10">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/30 pb-6">
           <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
@@ -131,6 +133,7 @@ export default function AdminPage() {
           {message && <p className="text-sm text-[#D4AF37] md:col-span-2">{message}</p>}
         </form>
         <section className="mt-12"><h2 className="font-serif text-2xl">Produits enregistrés ({products.length})</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{products.map((p) => <article key={p.id} className="flex gap-4 border border-gray-800 p-4">{p.image_url ? <img src={p.image_url} alt="" className="h-28 w-24 object-cover" /> : <div className="flex h-28 w-24 items-center justify-center bg-[#171717] text-xs text-gray-500">Sans photo</div>}<div className="min-w-0 flex-1"><h3 className="font-semibold">{p.nom}</h3><p className="mt-1 text-sm text-[#D4AF37]">{new Intl.NumberFormat("fr-FR").format(p.prix)} FCFA</p><p className="text-xs text-gray-400">{p.categorie} · Stock : {p.stock} · {p.actif ? "Visible" : "Masqué"}</p><div className="mt-3 flex gap-4 text-xs"><button onClick={() => edit(p)} className="text-[#D4AF37] underline">Modifier</button><button onClick={() => removeProduct(p)} className="text-red-400 underline">Supprimer</button></div></div></article>)}</div></section>
+      </div>
       </div>
     </main>
   );
