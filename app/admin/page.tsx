@@ -25,6 +25,11 @@ export default function AdminPage() {
   const [resetMode, setResetMode] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [connectedNewPassword, setConnectedNewPassword] = useState("");
+  const [connectedConfirmPassword, setConnectedConfirmPassword] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState("");
 
   async function loadAdminAccess() {
     const { data: allowed, error: allowedError } = await supabase.rpc("is_lagnon_admin");
@@ -85,6 +90,30 @@ export default function AdminPage() {
       setResetMode(false);
       await supabase.auth.signOut();
       window.history.replaceState({}, "", "/admin");
+    }
+  }
+
+  async function changeConnectedPassword(e: FormEvent) {
+    e.preventDefault();
+    setPasswordMessage("");
+    if (!session?.user?.email) { setPasswordMessage("Session administrateur introuvable."); return; }
+    if (connectedNewPassword.length < 8) { setPasswordMessage("Le nouveau mot de passe doit contenir au moins 8 caractères."); return; }
+    if (connectedNewPassword !== connectedConfirmPassword) { setPasswordMessage("Les deux nouveaux mots de passe ne correspondent pas."); return; }
+    setPasswordSaving(true);
+    const { error: verifyError } = await supabase.auth.signInWithPassword({ email: session.user.email, password: currentPassword });
+    if (verifyError) {
+      setPasswordMessage("Le mot de passe actuel est incorrect.");
+      setPasswordSaving(false);
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: connectedNewPassword });
+    setPasswordSaving(false);
+    if (error) setPasswordMessage("Modification impossible : " + error.message);
+    else {
+      setPasswordMessage("Ton mot de passe a bien été modifié.");
+      setCurrentPassword("");
+      setConnectedNewPassword("");
+      setConnectedConfirmPassword("");
     }
   }
 
@@ -175,6 +204,13 @@ export default function AdminPage() {
           <div><a href="/" className="text-xs tracking-widest text-[#D4AF37]">← BOUTIQUE</a><h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1><div className="mt-3 flex flex-wrap gap-4 text-xs"><a href="/admin/tableau-de-bord" className="text-[#D4AF37] underline">Tableau de bord</a><a href="/admin/stock" className="text-[#D4AF37] underline">Gestion du stock</a><a href="/admin/commandes" className="text-[#D4AF37] underline">Gérer les commandes</a><a href="/admin/clients" className="text-[#D4AF37] underline">Gestion des clients</a><a href="/compte" className="text-[#D4AF37] underline">Espace client</a></div><p className="mt-2 text-sm text-gray-400">{session.user.email}</p></div>
           <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
         </div>
+        <form onSubmit={changeConnectedPassword} className="mt-8 grid gap-4 border border-[#D4AF37]/30 bg-black p-6 md:grid-cols-2">
+          <h2 className="font-serif text-2xl text-[#D4AF37] md:col-span-2">Modifier mon mot de passe</h2>
+          <label className="text-sm">Mot de passe actuel<input type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+          <label className="text-sm">Nouveau mot de passe<input type="password" required minLength={8} autoComplete="new-password" value={connectedNewPassword} onChange={(e) => setConnectedNewPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+          <label className="text-sm md:col-span-2">Confirmer le nouveau mot de passe<input type="password" required minLength={8} autoComplete="new-password" value={connectedConfirmPassword} onChange={(e) => setConnectedConfirmPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
+          <div className="md:col-span-2"><button disabled={passwordSaving} className="bg-[#D4AF37] px-7 py-3 text-sm font-bold text-black disabled:opacity-50">{passwordSaving ? "MODIFICATION…" : "MODIFIER MON MOT DE PASSE"}</button>{passwordMessage && <p role="status" className="mt-3 text-sm text-[#D4AF37]">{passwordMessage}</p>}</div>
+        </form>
         <form onSubmit={saveProduct} className="mt-8 grid gap-4 border border-[#D4AF37]/30 bg-black p-6 md:grid-cols-2">
           <h2 className="font-serif text-2xl text-[#D4AF37] md:col-span-2">{editingId ? "Modifier le produit" : "Ajouter un produit"}</h2>
           <label className="text-sm">Nom du produit<input required value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" /></label>
