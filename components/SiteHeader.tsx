@@ -34,6 +34,7 @@ export default function SiteHeader() {
     { href: "/sacs-enfant", label: "ENFANT" },
     { href: "/promotions", label: "PROMOTIONS" },
     { href: "/compte", label: "MON COMPTE" },
+    { href: "/compte#mot-de-passe", label: "MOT DE PASSE" },
   ];
 
   return (
