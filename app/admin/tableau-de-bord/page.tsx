@@ -24,14 +24,17 @@ export default function AdminDashboardPage(){
     const {data:admin}=await supabase.rpc("is_lagnon_admin");
     if(!admin){setAllowed(false);setLoading(false);return;}
     setAllowed(true);
-    const [o,p]=await Promise.all([
+    const [o,p,e]=await Promise.all([
       supabase.from("orders").select("id,order_number,customer_name,total,status,created_at,order_items(quantity,unit_price,purchase_price)").order("created_at",{ascending:false}),
-      supabase.from("produits").select("id,nom,stock,actif")
+      supabase.from("produits").select("id,nom,stock,actif"),
+      supabase.from("depenses").select("id,libelle,montant,date_depense")
     ]);
     if(o.error)setMessage("Commandes : "+o.error.message);
     else setOrders((o.data as Order[])??[]);
     if(p.error)setMessage("Produits : "+p.error.message);
     else setProducts((p.data as Product[])??[]);
+    if(e.error)setMessage("Dépenses : "+e.error.message);
+    else setExpenses((e.data as Expense[])??[]);
     setLoading(false);
   }
   if(loading)return <main className="min-h-screen bg-[#090909] p-10 text-white">Chargement…</main>;
