@@ -7,14 +7,16 @@ import SiteHeader from "@/components/SiteHeader";
 
 type OrderItem = { quantity:number; unit_price:number; purchase_price:number | null };
 type Order = { id:string; order_number:string; customer_name:string; total:number; status:string; created_at:string; order_items:OrderItem[] };
-type Product = { id:string; nom:string; stock:number; actif:boolean };\ntype Expense = { id:string; libelle:string; montant:number; date_depense:string };
+type Product = { id:string; nom:string; stock:number; actif:boolean };
+type Expense = { id:string; libelle:string; montant:number; date_depense:string };
 const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(n)+" FCFA";
 
 export default function AdminDashboardPage(){
   const [loading,setLoading]=useState(true);
   const [allowed,setAllowed]=useState(false);
   const [orders,setOrders]=useState<Order[]>([]);
-  const [products,setProducts]=useState<Product[]>([]);\n  const [expenses,setExpenses]=useState<Expense[]>([]);
+  const [products,setProducts]=useState<Product[]>([]);
+  const [expenses,setExpenses]=useState<Expense[]>([]);
   const [message,setMessage]=useState("");
 
   useEffect(()=>{ void load(); },[]);
@@ -61,12 +63,15 @@ export default function AdminDashboardPage(){
       missing:items.length-knownItems.length
     };
   };
-  const expensesFor=(start:Date,end:Date)=>expenses.filter(e=>{const d=new Date(e.date_depense+"T12:00:00");return d>=start&&d<end;}).reduce((sum,e)=>sum+Number(e.montant||0),0);\n  const currentMonth=statsFor(monthStart,monthEnd);
+  const expensesFor=(start:Date,end:Date)=>expenses.filter(e=>{const d=new Date(e.date_depense+"T12:00:00");return d>=start&&d<end;}).reduce((sum,e)=>sum+Number(e.montant||0),0);
+  const currentMonth=statsFor(monthStart,monthEnd);
   const previousMonth=statsFor(previousMonthStart,monthStart);
   const reportRows=[
     ["Chiffre d’affaires",money(currentMonth.revenue),money(previousMonth.revenue)],
     ["Coût d’achat connu",money(currentMonth.cost),money(previousMonth.cost)],
-    ["Bénéfice brut estimé",money(currentMonth.profit),money(previousMonth.profit)],\n    ["Dépenses",money(expensesFor(monthStart,monthEnd)),money(expensesFor(previousMonthStart,monthStart))],\n    ["Bénéfice net estimé",money(currentMonth.profit-expensesFor(monthStart,monthEnd)),money(previousMonth.profit-expensesFor(previousMonthStart,monthStart))],
+    ["Bénéfice brut estimé",money(currentMonth.profit),money(previousMonth.profit)],
+    ["Dépenses",money(expensesFor(monthStart,monthEnd)),money(expensesFor(previousMonthStart,monthStart))],
+    ["Bénéfice net estimé",money(currentMonth.profit-expensesFor(monthStart,monthEnd)),money(previousMonth.profit-expensesFor(previousMonthStart,monthStart))],
     ["Nombre de commandes",String(currentMonth.count),String(previousMonth.count)]
   ];
   const revenueSince=(start:Date)=>orders
