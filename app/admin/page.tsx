@@ -21,6 +21,10 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminChecking, setAdminChecking] = useState(true);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   async function loadAdminAccess() {
     const { data: allowed, error: allowedError } = await supabase.rpc("is_lagnon_admin");
@@ -36,6 +40,7 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "reset") setResetMode(true);
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setChecking(false); if (data.session) { loadAdminAccess(); loadProducts(); } });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
@@ -58,6 +63,29 @@ export default function AdminPage() {
       return;
     }
     window.location.href = "/admin/tableau-de-bord";
+  }
+
+  async function requestPasswordReset(e: FormEvent) {
+    e.preventDefault();
+    setMessage("Envoi du lien en cours…");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + "/admin?mode=reset",
+    });
+    setMessage(error ? "Envoi impossible : " + error.message : "Si cette adresse correspond à un compte administrateur, un lien de réinitialisation vient d’être envoyé.");
+  }
+
+  async function saveNewPassword(e: FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 8) { setMessage("Le mot de passe doit contenir au moins 8 caractères."); return; }
+    if (newPassword !== confirmPassword) { setMessage("Les deux mots de passe ne correspondent pas."); return; }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) setMessage("Modification impossible : " + error.message);
+    else {
+      setMessage("Mot de passe modifié avec succès. Tu peux te connecter.");
+      setResetMode(false);
+      await supabase.auth.signOut();
+      window.history.replaceState({}, "", "/admin");
+    }
   }
 
   async function signOut() { await supabase.auth.signOut(); setMessage("Déconnexion effectuée."); }
@@ -103,18 +131,36 @@ export default function AdminPage() {
 
   if (checking) return <main className="min-h-screen bg-[#090909] p-10 text-white">Chargement…</main>;
 
+  if (resetMode) return (
+    <main className="flex min-h-screen items-center justify-center bg-[#090909] px-5 text-white">
+      <form onSubmit={saveNewPassword} className="w-full max-w-md border border-[#D4AF37]/40 bg-black p-8">
+        <p className="text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p>
+        <h1 className="mt-3 font-serif text-3xl">Nouveau mot de passe</h1>
+        <label className="mt-7 block text-sm">Nouveau mot de passe</label>
+        <input type="password" minLength={8} required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3 text-white" />
+        <label className="mt-5 block text-sm">Confirmer le mot de passe</label>
+        <input type="password" minLength={8} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3 text-white" />
+        <button className="mt-7 w-full bg-[#D4AF37] p-3 text-sm font-bold text-black">ENREGISTRER LE NOUVEAU MOT DE PASSE</button>
+        {message && <p className="mt-4 text-sm text-[#D4AF37]">{message}</p>}
+      </form>
+    </main>
+  );
+
   if (!session) return (
     <main className="flex min-h-screen items-center justify-center bg-[#090909] px-5 text-white">
-      <form onSubmit={signIn} className="w-full max-w-md border border-[#D4AF37]/40 bg-black p-8">
+      <form onSubmit={forgotMode ? requestPasswordReset : signIn} className="w-full max-w-md border border-[#D4AF37]/40 bg-black p-8">
         <a href="/" className="text-xs tracking-widest text-[#D4AF37]">← RETOUR À LA BOUTIQUE</a>
         <p className="mt-8 text-xs tracking-[0.3em] text-[#D4AF37]">LAGNON SHOPPING</p>
         <h1 className="mt-3 font-serif text-3xl">Espace administrateur</h1>
         <p className="mt-3 text-sm text-gray-400">Connecte-toi avec ton compte administrateur.</p>
         <label className="mt-7 block text-sm">Adresse e-mail</label>
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3 text-white outline-none focus:border-[#D4AF37]" />
-        <label className="mt-5 block text-sm">Mot de passe</label>
-        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3 text-white outline-none focus:border-[#D4AF37]" />
-        <button className="mt-7 w-full bg-[#D4AF37] p-3 text-sm font-bold text-black">SE CONNECTER</button>
+        {!forgotMode && <>
+          <label className="mt-5 block text-sm">Mot de passe</label>
+          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3 text-white outline-none focus:border-[#D4AF37]" />
+        </>}
+        <button className="mt-7 w-full bg-[#D4AF37] p-3 text-sm font-bold text-black">{forgotMode ? "ENVOYER LE LIEN" : "SE CONNECTER"}</button>
+        <button type="button" onClick={() => { setForgotMode(!forgotMode); setMessage(""); }} className="mt-4 w-full text-sm text-[#D4AF37] underline">{forgotMode ? "Retour à la connexion" : "Mot de passe oublié ?"}</button>
         {message && <p className="mt-4 text-sm text-[#D4AF37]">{message}</p>}
       </form>
     </main>
