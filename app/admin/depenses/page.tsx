@@ -16,12 +16,12 @@ export default function AdminExpensesPage(){
   const [libelle,setLibelle]=useState("");
   const [categorie,setCategorie]=useState("Livraison");
   const [montant,setMontant]=useState("");
-  const [dateDepense,setDateDepense]=useState(localDate());
+  const [dateDepense,setDateDepense]=useState("");
   const [note,setNote]=useState("");
   const [message,setMessage]=useState("");
   const [saving,setSaving]=useState(false);
 
-  useEffect(()=>{void load();},[]);
+  useEffect(()=>{setDateDepense(localDate());void load();},[]);
   async function load(){
     const {data:auth}=await supabase.auth.getSession();
     if(!auth.session){setAllowed(false);setLoading(false);return;}
