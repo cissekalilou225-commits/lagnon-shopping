@@ -7,14 +7,14 @@ import SiteHeader from "@/components/SiteHeader";
 
 type OrderItem = { quantity:number; unit_price:number; purchase_price:number | null };
 type Order = { id:string; order_number:string; customer_name:string; total:number; status:string; created_at:string; order_items:OrderItem[] };
-type Product = { id:string; nom:string; stock:number; actif:boolean };
+type Product = { id:string; nom:string; stock:number; actif:boolean };\ntype Expense = { id:string; libelle:string; montant:number; date_depense:string };
 const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(n)+" FCFA";
 
 export default function AdminDashboardPage(){
   const [loading,setLoading]=useState(true);
   const [allowed,setAllowed]=useState(false);
   const [orders,setOrders]=useState<Order[]>([]);
-  const [products,setProducts]=useState<Product[]>([]);
+  const [products,setProducts]=useState<Product[]>([]);\n  const [expenses,setExpenses]=useState<Expense[]>([]);
   const [message,setMessage]=useState("");
 
   useEffect(()=>{ void load(); },[]);
@@ -58,12 +58,12 @@ export default function AdminDashboardPage(){
       missing:items.length-knownItems.length
     };
   };
-  const currentMonth=statsFor(monthStart,monthEnd);
+  const expensesFor=(start:Date,end:Date)=>expenses.filter(e=>{const d=new Date(e.date_depense+"T12:00:00");return d>=start&&d<end;}).reduce((sum,e)=>sum+Number(e.montant||0),0);\n  const currentMonth=statsFor(monthStart,monthEnd);
   const previousMonth=statsFor(previousMonthStart,monthStart);
   const reportRows=[
     ["Chiffre d’affaires",money(currentMonth.revenue),money(previousMonth.revenue)],
     ["Coût d’achat connu",money(currentMonth.cost),money(previousMonth.cost)],
-    ["Bénéfice brut estimé",money(currentMonth.profit),money(previousMonth.profit)],
+    ["Bénéfice brut estimé",money(currentMonth.profit),money(previousMonth.profit)],\n    ["Dépenses",money(expensesFor(monthStart,monthEnd)),money(expensesFor(previousMonthStart,monthStart))],\n    ["Bénéfice net estimé",money(currentMonth.profit-expensesFor(monthStart,monthEnd)),money(previousMonth.profit-expensesFor(previousMonthStart,monthStart))],
     ["Nombre de commandes",String(currentMonth.count),String(previousMonth.count)]
   ];
   const revenueSince=(start:Date)=>orders
@@ -108,7 +108,7 @@ export default function AdminDashboardPage(){
         </table>
       </div>
       {currentMonth.missing>0&&<p className="mt-3 text-xs text-amber-300">{currentMonth.missing} ligne(s) du mois en cours sans prix d’achat : le coût et le bénéfice sont partiels.</p>}
-      <p className="mt-2 text-xs text-gray-500">Le bénéfice affiché est brut : il ne déduit pas les frais de livraison, publicité ou autres charges.</p>
+      <p className="mt-2 text-xs text-gray-500">Le bénéfice net estimé déduit les dépenses que tu as enregistrées. Pense à saisir toutes les charges pour obtenir un résultat fiable.</p>
     </section>
     <section className="mt-8">
       <h2 className="mb-2 font-serif text-xl">Bénéfices bruts estimés</h2>
@@ -122,6 +122,6 @@ export default function AdminDashboardPage(){
       <section className="border border-white/10 bg-black p-5"><div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">Alertes de stock</h2><Link href="/admin/stock" className="text-xs text-[#D4AF37] underline">Gérer le stock</Link></div>
       {low.length===0?<p className="mt-5 text-sm text-gray-500">Aucune alerte. Tous les produits ont plus de 5 unités.</p>:<div className="mt-4 space-y-3">{low.slice(0,8).map(p=><div key={p.id} className="flex justify-between border-t border-white/10 pt-3 text-sm"><span>{p.nom}</span><span className={p.stock===0?"text-red-400":"text-amber-300"}>{p.stock} unité(s)</span></div>)}</div>}</section>
     </div>
-    <div className="mt-8 flex flex-wrap gap-3"><Link href="/admin" className="bg-[#D4AF37] px-5 py-3 text-xs font-bold text-black">AJOUTER UN PRODUIT</Link><Link href="/admin/stock" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">GESTION DU STOCK</Link><Link href="/admin/commandes" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">COMMANDES</Link><Link href="/admin/historique-benefices" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">HISTORIQUE DES BÉNÉFICES</Link></div>
+    <div className="mt-8 flex flex-wrap gap-3"><Link href="/admin" className="bg-[#D4AF37] px-5 py-3 text-xs font-bold text-black">AJOUTER UN PRODUIT</Link><Link href="/admin/stock" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">GESTION DU STOCK</Link><Link href="/admin/commandes" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">COMMANDES</Link><Link href="/admin/historique-benefices" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">HISTORIQUE DES BÉNÉFICES</Link><Link href="/admin/depenses" className="border border-[#D4AF37] px-5 py-3 text-xs text-[#D4AF37]">GESTION DES DÉPENSES</Link></div>
   </div></main>;
 }
