@@ -34,11 +34,6 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordMessage, setPasswordMessage] = useState("");
-  const [passwordSaving, setPasswordSaving] = useState(false);
 
   async function loadOrders() {
     setOrdersLoading(true);
@@ -92,39 +87,6 @@ export default function AccountPage() {
     }
   }
 
-  async function changePassword(e: FormEvent) {
-    e.preventDefault();
-    setPasswordMessage("");
-    if (newPassword.length < 8) {
-      setPasswordMessage("Le nouveau mot de passe doit contenir au moins 8 caractères.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMessage("Les deux nouveaux mots de passe ne correspondent pas.");
-      return;
-    }
-    const email = session?.user?.email;
-    if (!email) {
-      setPasswordMessage("Impossible de vérifier ce compte. Reconnecte-toi puis réessaie.");
-      return;
-    }
-    setPasswordSaving(true);
-    const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
-    if (verifyError) {
-      setPasswordMessage("Ton mot de passe actuel est incorrect.");
-      setPasswordSaving(false);
-      return;
-    }
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) setPasswordMessage("Modification impossible : " + error.message);
-    else {
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setPasswordMessage("Ton mot de passe a été modifié avec succès.");
-    }
-    setPasswordSaving(false);
-  }
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -149,23 +111,6 @@ export default function AccountPage() {
               <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.user_metadata?.phone ?? session.user.phone ?? "Compte client"}</p></div>
               <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
             </div>
-            <section id="mot-de-passe" className="mt-8 max-w-xl scroll-mt-28 border border-[#D4AF37]/30 bg-black p-6">
-              <h2 className="font-serif text-2xl text-[#D4AF37]">Modifier mon mot de passe</h2>
-              <p className="mt-2 text-sm text-gray-400">Saisis ton mot de passe actuel, puis choisis-en un nouveau.</p>
-              <form onSubmit={changePassword} className="mt-5 space-y-4">
-                <label className="block text-sm">Mot de passe actuel
-                  <input type="password" autoComplete="current-password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" />
-                </label>
-                <label className="block text-sm">Nouveau mot de passe
-                  <input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" />
-                </label>
-                <label className="block text-sm">Confirmer le nouveau mot de passe
-                  <input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-2 w-full border border-gray-700 bg-[#111] p-3" />
-                </label>
-                <button disabled={passwordSaving} className="w-full bg-[#D4AF37] p-3 text-sm font-bold text-black disabled:opacity-50">{passwordSaving ? "MODIFICATION…" : "MODIFIER LE MOT DE PASSE"}</button>
-                {passwordMessage && <p role="status" className="text-sm text-[#D4AF37]">{passwordMessage}</p>}
-              </form>
-            </section>
             <section className="mt-10">
               <h2 className="font-serif text-2xl text-[#D4AF37]">Mes commandes</h2>
               {ordersLoading ? <p className="mt-5 text-gray-400">Chargement des commandes…</p> : orders.length === 0 ? (
