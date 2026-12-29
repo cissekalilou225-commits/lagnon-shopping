@@ -149,7 +149,7 @@ export default function AccountPage() {
               <div><p className="text-sm text-gray-400">Connecté avec</p><p className="mt-1">{session.user.user_metadata?.phone ?? session.user.phone ?? "Compte client"}</p></div>
               <button onClick={signOut} className="border border-[#D4AF37] px-5 py-3 text-xs tracking-widest text-[#D4AF37]">DÉCONNEXION</button>
             </div>
-            <section className="mt-8 max-w-xl border border-[#D4AF37]/30 bg-black p-6">
+            <section id="mot-de-passe" className="mt-8 max-w-xl scroll-mt-28 border border-[#D4AF37]/30 bg-black p-6">
               <h2 className="font-serif text-2xl text-[#D4AF37]">Modifier mon mot de passe</h2>
               <p className="mt-2 text-sm text-gray-400">Saisis ton mot de passe actuel, puis choisis-en un nouveau.</p>
               <form onSubmit={changePassword} className="mt-5 space-y-4">
