@@ -44,6 +44,28 @@ export default function AdminDashboardPage(){
   const weekStart=new Date(todayStart);
   weekStart.setDate(todayStart.getDate()-((todayStart.getDay()+6)%7));
   const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const monthEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+  const previousMonthStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const statsFor=(start:Date,end:Date)=>{
+    const periodOrders=orders.filter(o=>o.status!=="cancelled"&&new Date(o.created_at)>=start&&new Date(o.created_at)<end);
+    const items=periodOrders.flatMap(o=>o.order_items??[]);
+    const knownItems=items.filter(i=>i.purchase_price!==null&&i.purchase_price!==undefined);
+    return {
+      revenue:periodOrders.reduce((s,o)=>s+Number(o.total||0),0),
+      cost:knownItems.reduce((s,i)=>s+Number(i.purchase_price)*Number(i.quantity),0),
+      profit:knownItems.reduce((s,i)=>s+(Number(i.unit_price)-Number(i.purchase_price))*Number(i.quantity),0),
+      count:periodOrders.length,
+      missing:items.length-knownItems.length
+    };
+  };
+  const currentMonth=statsFor(monthStart,monthEnd);
+  const previousMonth=statsFor(previousMonthStart,monthStart);
+  const reportRows=[
+    ["Chiffre d’affaires",money(currentMonth.revenue),money(previousMonth.revenue)],
+    ["Coût d’achat connu",money(currentMonth.cost),money(previousMonth.cost)],
+    ["Bénéfice brut estimé",money(currentMonth.profit),money(previousMonth.profit)],
+    ["Nombre de commandes",String(currentMonth.count),String(previousMonth.count)]
+  ];
   const revenueSince=(start:Date)=>orders
     .filter(o=>o.status!=="cancelled"&&new Date(o.created_at)>=start)
     .reduce((sum,o)=>sum+Number(o.total||0),0);
@@ -75,6 +97,18 @@ export default function AdminDashboardPage(){
     <section className="mt-8">
       <h2 className="mb-4 font-serif text-xl">Détail du chiffre d’affaires</h2>
       <div className="grid gap-4 sm:grid-cols-3">{periodRevenue.map(([label,value])=><div key={label} className="border border-[#D4AF37]/30 bg-black p-5"><p className="text-xs text-gray-400">{label}</p><p className="mt-3 font-serif text-2xl text-[#D4AF37]">{value}</p></div>)}</div>
+    </section>
+    <section className="mt-8">
+      <h2 className="mb-2 font-serif text-xl">Rapport financier mensuel</h2>
+      <p className="mb-4 text-xs text-gray-500">Comparaison du mois en cours avec le mois précédent. Les commandes annulées sont exclues.</p>
+      <div className="overflow-x-auto border border-[#D4AF37]/30 bg-black">
+        <table className="w-full min-w-[560px] text-left text-sm">
+          <thead className="border-b border-white/10 text-xs text-gray-500"><tr><th className="p-4">Indicateur</th><th className="p-4 text-right">{now.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</th><th className="p-4 text-right">{previousMonthStart.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</th></tr></thead>
+          <tbody>{reportRows.map(([label,current,previous])=><tr key={label} className="border-b border-white/10 last:border-0"><td className="p-4 text-gray-300">{label}</td><td className="p-4 text-right text-[#D4AF37]">{current}</td><td className="p-4 text-right text-gray-300">{previous}</td></tr>)}</tbody>
+        </table>
+      </div>
+      {currentMonth.missing>0&&<p className="mt-3 text-xs text-amber-300">{currentMonth.missing} ligne(s) du mois en cours sans prix d’achat : le coût et le bénéfice sont partiels.</p>}
+      <p className="mt-2 text-xs text-gray-500">Le bénéfice affiché est brut : il ne déduit pas les frais de livraison, publicité ou autres charges.</p>
     </section>
     <section className="mt-8">
       <h2 className="mb-2 font-serif text-xl">Bénéfices bruts estimés</h2>
