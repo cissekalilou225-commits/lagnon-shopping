@@ -28,6 +28,7 @@ export default function ProductCatalog({
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<{ src: string; alt: string } | null>(null);
   const { addItem } = useCart();
 
   const loadProducts = useCallback(async () => {
@@ -59,6 +60,19 @@ export default function ProductCatalog({
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedImage(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [selectedImage]);
 
   if (loading) {
     return (
@@ -109,12 +123,22 @@ export default function ProductCatalog({
           >
             <div className="relative aspect-[4/5] overflow-hidden bg-[#171717]">
               {product.image_url ? (
-                <img
-                  src={product.image_url}
-                  alt={product.nom}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
-                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage({ src: product.image_url!, alt: product.nom })}
+                  aria-label={`Agrandir la photo de ${product.nom}`}
+                  className="block h-full w-full cursor-zoom-in"
+                >
+                  <img
+                    src={product.image_url}
+                    alt={product.nom}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
+                  />
+                  <span className="pointer-events-none absolute bottom-4 right-4 rounded-full border border-white/30 bg-black/70 px-3 py-2 text-[10px] tracking-wider text-white backdrop-blur-sm">
+                    AGRANDIR ⤢
+                  </span>
+                </button>
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_center,_rgba(212,175,55,0.09),_transparent_65%)] text-sm text-gray-500">
                   <span className="font-serif text-5xl text-[#D4AF37]/70">L</span>
@@ -191,6 +215,34 @@ export default function ProductCatalog({
           </article>
         );
       })}
+
+      {selectedImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo agrandie : ${selectedImage.alt}`}
+          onClick={() => setSelectedImage(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm sm:p-8"
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedImage(null)}
+            aria-label="Fermer la photo agrandie"
+            className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-black text-2xl text-[#D4AF37] transition hover:bg-[#D4AF37] hover:text-black"
+          >
+            ×
+          </button>
+          <img
+            src={selectedImage.src}
+            alt={selectedImage.alt}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[90vh] max-w-full object-contain shadow-2xl"
+          />
+          <p className="absolute bottom-4 left-4 right-4 text-center text-xs tracking-wider text-white/70">
+            {selectedImage.alt}
+          </p>
+        </div>
+      )}
 
       {products.length === 0 && (
         <div className="col-span-full py-20 text-center">
